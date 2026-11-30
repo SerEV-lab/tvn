@@ -419,7 +419,7 @@ body.print #ui{display:none}
 </div>
 <table style="font-size:26px;color:#172231">
 <tr><th style="width:40%">Оборудование</th><th style="width:22%">Условие</th><th style="width:38%">Порядок нормы</th></tr>
-<tr><td>Кабели из сшитого полиэтилена 6–35 кВ</td><td>1,73 U0</td><td>≤ 10 пКл (МЭК 60502-2)</td></tr>
+<tr><td>Кабели 6–30 кВ, заводская проверка ЧР</td><td>1,73 U0</td><td>Чувствительность ≤ 10 пКл (IEC 60502-2, п. 16.3)</td></tr>
 <tr><td>Сухие трансформаторы с литой изоляцией</td><td>≈ 1,3 Uном</td><td>≤ 10 пКл (МЭК 60076-11)</td></tr>
 <tr><td>Измерительные трансформаторы, вводы</td><td>по стандарту</td><td>единицы–десятки пКл</td></tr>
 <tr><td>Масляные силовые трансформаторы</td><td>по программе</td><td>сотни пКл</td></tr>
@@ -519,11 +519,11 @@ body.print #ui{display:none}
 <h2 style="font-size:60px;font-weight:600;line-height:1.1">Плавающий потенциал, паз, помеха, шум</h2>
 </div>
 <div style="display:flex;gap:40px;flex:1">
-<img src="img/7e00a2b62c.webp" alt="PRPD: плавающий потенциал, пазовые разряды, помеха от преобразователя, шум" style="width:1150px;height:705px;object-fit:contain;background:#FFFFFF;border-radius:16px">
+<img src="img/7e00a2b62c.webp" alt="PRPD: плавающий потенциал, пазовые разряды, помеха шестипульсного выпрямителя, шум" style="width:1150px;height:705px;object-fit:contain;background:#FFFFFF;border-radius:16px">
 <div style="flex:1;display:flex;flex-direction:column;gap:20px">
 <div style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600">Плавающий потенциал</h3><p style="font-size:24px;line-height:1.35;color:#46525F">Пары одинаковых крупных импульсов</p></div>
 <div style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600">Пазовые разряды</h3><p style="font-size:24px;line-height:1.35;color:#46525F">«−» облако крупнее, нКл</p></div>
-<div style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600">Помеха</h3><p style="font-size:24px;line-height:1.35;color:#46525F">Шесть столбиков через 60°</p></div>
+<div style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600">Помеха</h3><p style="font-size:24px;line-height:1.35;color:#46525F">Шесть полос через 60° в примере с сетевым выпрямителем</p></div>
 <div style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600">Шум</h3><p style="font-size:24px;line-height:1.35;color:#46525F">Равномерная «трава», &lt; 1 пКл</p></div>
 </div>
 </div>
@@ -562,20 +562,27 @@ body.print #ui{display:none}
 </div>
 <div style="display:flex;gap:32px">
 <div style="flex:1;display:flex;flex-direction:column;gap:12px">
-<p style="font-size:26px;font-weight:600;color:#1F5F99">U/Uв = 1,4: пора + помеха</p>
-<img src="img/9a746c95c0.webp" alt="Пора и помеха преобразователя вместе" style="width:816px;height:270px;object-fit:contain;background:#FFFFFF;border-radius:12px">
+<p style="font-size:26px;font-weight:600;color:#1F5F99">U/Uв = 1,4: пора и помеха выпрямителя</p>
+<img src="img/9a746c95c0.webp" alt="Пора и помеха выпрямителя вместе" style="width:816px;height:270px;object-fit:contain;background:#FFFFFF;border-radius:12px">
 </div>
 <div style="flex:1;display:flex;flex-direction:column;gap:12px">
-<p style="font-size:26px;font-weight:600;color:#1F5F99">U = 0: осталась только помеха</p>
+<p style="font-size:26px;font-weight:600;color:#1F5F99">U = 0: соседний выпрямитель включён</p>
 <img src="img/aa06754b8e.webp" alt="Напряжение снято: остались шесть столбиков помехи" style="width:816px;height:270px;object-fit:contain;background:#FFFFFF;border-radius:12px">
 </div>
 </div>
 <div style="display:flex;gap:24px;flex:1">
-<div style="flex:1;display:flex;flex-direction:column;gap:10px;background:#FFFDF9;border:1px solid #DAD6CC;border-radius:16px;padding:28px"><h3 style="font-size:30px;font-weight:600">Тест за минуту</h3><p style="font-size:26px;line-height:1.4;color:#46525F">ЧР исчезают без напряжения, помеха — нет</p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:10px;background:#FFFDF9;border:1px solid #DAD6CC;border-radius:16px;padding:28px"><h3 style="font-size:30px;font-weight:600">Тест за минуту</h3><p style="font-size:26px;line-height:1.4;color:#46525F">При неизменной фазовой опоре сравните записи с напряжением на объекте и без него.</p></div>
 <div style="flex:1;display:flex;flex-direction:column;gap:10px;background:#FFFDF9;border:1px solid #DAD6CC;border-radius:16px;padding:28px"><h3 style="font-size:30px;font-weight:600">Против помех</h3><p style="font-size:26px;line-height:1.4;color:#46525F">Фильтры, стробирование, экранирование</p></div>
-<div style="flex:1;display:flex;flex-direction:column;gap:10px;background:#FFFDF9;border:1px solid #DAD6CC;border-radius:16px;padding:28px"><h3 style="font-size:30px;font-weight:600">Питание от ЧРП</h3><p style="font-size:26px;line-height:1.4;color:#46525F">Классическая PRPD 50 Гц плохо подходит</p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:10px;background:#FFFDF9;border:1px solid #DAD6CC;border-radius:16px;padding:28px"><h3 style="font-size:30px;font-weight:600">Выходные ключи ПЧ</h3><p style="font-size:26px;line-height:1.4;color:#46525F">У ШИМ полосы зависят от несущей и синхронизации. Сопоставляйте импульсы с осциллограммой фронтов.</p></div>
 </div>
 
+</section>
+<section id="pwm" data-transition="fade" style="background:#F5F4EF;color:#172231;font-family:'IBM Plex Sans',Arial,sans-serif;padding:80px 128px 100px;display:flex;flex-direction:column;gap:24px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;color:#B5501C">7.3 · ПРЕОБРАЗОВАТЕЛЬ ЧАСТОТЫ</p>
+<h2 style="font-size:58px;font-weight:600">Фронты ШИМ и фазовая карта помех</h2>
+<img src="../../m/l11-lecture/media/pwm-lab.svg" alt="Осциллограмма ключа и фазовая карта помех при 600 Гц по модели тренажёра" style="width:1500px;height:510px;object-fit:contain;align-self:center">
+<p style="font-size:30px;line-height:1.35">За 20 мс: 24 фронта при 600 Гц и 48 фронтов при 1200 Гц. Совпадение с фронтом само по себе не отличает коммутационную наводку от ЧР.</p>
+<p style="font-size:26px"><a href="../../i/pd.html#t2">Повторить опыт</a> · <a href="https://webstore.iec.ch/en/publication/65321">IEC TS 61934:2024</a></p>
 </section>
 <section id="equip" data-transition="fade" style="background:#F5F4EF;color:#172231;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 112px;display:flex;flex-direction:column;gap:32px">
 <div style="display:flex;flex-direction:column;gap:12px">
@@ -667,7 +674,7 @@ body.print #ui{display:none}
 <p style="font-size:24px;line-height:1.35"><b>3. Энергия.</b> Двигатель 6 кВ: 500 пКл при Uв = 6 кВ. W одного разряда?</p>
 <p style="font-size:24px;line-height:1.35"><b>7. Чувствительность.</b> Ca = 10 нФ, Ck 1 нФ → 100 пФ. Во сколько раз упал отсчёт?</p>
 <p style="font-size:24px;line-height:1.35"><b>4. Средний ток.</b> 200 импульсов за период по 300 пКл, 50 Гц. I?</p>
-<p style="font-size:24px;line-height:1.35"><b>8. Приёмка.</b> Кабель 6/10 кВ, U0 = 6 кВ, испытание 1,73 U0. Uисп?</p>
+<p style="font-size:24px;line-height:1.35"><b>8. Заводская проверка ЧР.</b> Кабель 6/10 кВ, U0 = 6 кВ. Рассчитайте 1,73 U0.</p>
 </div>
 
 </section>
@@ -683,7 +690,7 @@ body.print #ui{display:none}
 <div style="flex:1;display:flex;flex-direction:column;gap:14px">
 <p style="font-size:28px;font-weight:600"><span style="color:#B5501C">Б1</span> · Кабель 10 кВ, сшитый полиэтилен, 1,2 км</p>
 <img src="img/1644040701.webp" alt="PRPD, случай Б1" style="width:808px;height:419px;object-fit:contain;background:#FFFFFF;border-radius:12px">
-<p style="font-size:24px;line-height:1.4;color:#46525F">После монтажа новой соединительной муфты; при 1,7 U0 = 10,2 кВ импульсы до 300 пКл</p>
+<p style="font-size:24px;line-height:1.4;color:#46525F">Диагностическая запись ЧР после монтажа муфты: 10,2 кВ (действ.), резонансная установка настроена на 50 Гц. Импульсы до 300 пКл.</p>
 </div>
 <div style="flex:1;display:flex;flex-direction:column;gap:14px">
 <p style="font-size:28px;font-weight:600"><span style="color:#B5501C">Б2</span> · Двигатель 6 кВ насоса водоотлива</p>

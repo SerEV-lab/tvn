@@ -127,6 +127,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 @media (max-width:1100px){.concepts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:980px){.lab{grid-template-columns:1fr}.view{order:-1}.calc{grid-template-columns:1fr}.tries{grid-template-columns:1fr}}
 @media (max-width:640px){.concepts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.cpt{flex:0 0 78%;scroll-snap-align:start}.legend .bar{width:50px}.legend span:first-child,.legend span:nth-child(3){display:none}.stage{height:62vh}.opts{grid-template-columns:1fr}.ans{grid-template-columns:1fr 1fr 34px}.ans>span:first-child{grid-column:1/-1}.tabs button{padding:7px 9px;font-size:14px}}
+
+.journal-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px;margin:10px 0}
+.journal-fields label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.journal-fields input{width:100%;border:1px solid var(--line,#b7c4cb);border-radius:8px;padding:8px 10px;font:inherit;color:inherit;background:var(--panel,#fff)}
+#journal-status{min-height:1.5em}
 </style>
 
 <div class="top"><div class="topin">
@@ -184,6 +189,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   <div class="test" id="test"></div>
   <div class="row"><button class="btn" id="submit">Завершить тест</button><button class="btn ghost" id="retry">Начать заново</button></div>
   <div class="card" id="result" hidden></div>
+  <form class="card" id="journal" method="post" target="_blank" rel="noopener" hidden>
+    <h3>Отправить результат преподавателю</h3>
+    <p class="small">Укажите ФИО и группу. Для зачёта темы нужно не менее 7 верных ответов из 10. Подтверждение записи откроется в новой вкладке.</p>
+    <div class="journal-fields">
+      <label>ФИО <input name="student" autocomplete="name" required minlength="2" maxlength="80"></label>
+      <label>Группа <input name="group" autocomplete="off" required maxlength="30"></label>
+    </div>
+    <input type="hidden" name="variant">
+    <input type="hidden" name="choices">
+    <input type="hidden" name="attempt">
+    <button type="submit" class="btn">Отправить результат</button>
+    <p id="journal-status" class="small" role="status"></p>
+  </form>
 </section>
 
 <p class="small">Расчёт поля: плоскости, кабель, провод над землёй и острие (гиперболоид) — точные аналитические решения; шары — метод зеркальных изображений. Приближённые формулы — Важов, Лавринович «Техника высоких напряжений» (ТПУ, 2014), практикумы кафедры ТЭВН ТПУ; острие — формула Коэльо–Дебо.</p>
@@ -637,14 +655,35 @@ function renderTasks(){document.getElementById("tasks").innerHTML=TASKS.map((t,i
 
 let TV=0,TA={},TDONE=false;
 function perm(n,seed){const a=[...Array(n).keys()];let s=seed*9301+49297;for(let i=n-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function renderTest(){document.getElementById("vars").innerHTML=TESTS.map((_,i)=>`<button data-v="${i}" class="${i===TV?"on":""}">${i+1}</button>`).join("");
+// Пилот доступен по ссылке преподавателя после подключения приёмника.
+const journalEndpoint = "";
+const journal = document.getElementById("journal");
+const journalEnabled = journalEndpoint !== "" && new URLSearchParams(location.search).get("pilot") === "1";
+if(journalEnabled)journal.action=journalEndpoint;
+journal.addEventListener("submit",event=>{
+  if(!journalEnabled || !TDONE || !journal.elements.attempt.value){
+    event.preventDefault();
+    return;
+  }
+  document.getElementById("journal-status").textContent="Проверьте подтверждение записи в открывшейся вкладке.";
+});
+function renderTest(){
+  if(!TDONE)journal.hidden=true;
+  document.getElementById("vars").innerHTML=TESTS.map((_,i)=>`<button data-v="${i}" class="${i===TV?"on":""}">${i+1}</button>`).join("");
   document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{TV=+b.dataset.v;TA={};TDONE=false;document.getElementById("result").hidden=true;renderTest()});
   document.getElementById("test").innerHTML=TESTS[TV].map((q,i)=>{const p=perm(4,TV*31+i*7+5);return `<div class="qq"><div class="qt">${i+1}. ${q[0]}</div><div class="opts">${p.map(o=>{let c="";if(TDONE){if(o===q[2])c="right";else if(TA[i]===o)c="wrong"}return `<label class="${c}"><input type="radio" name="q${i}" value="${o}" ${TA[i]===o?"checked":""} ${TDONE?"disabled":""}><span>${q[1][o]}</span></label>`}).join("")}</div>${TDONE?`<div class="expl">${TA[i]===q[2]?"Верно. ":"Правильно: "+q[1][q[2]]+". "}${q[3]}</div>`:""}</div>`}).join("");
   document.querySelectorAll("#test input").forEach(inp=>inp.onchange=()=>{TA[+inp.name.slice(1)]=+inp.value})}
-document.getElementById("submit").onclick=()=>{const n=TESTS[TV].length;const ans=Object.keys(TA).length;if(ans<n&&!document.getElementById("submit").dataset.warn){document.getElementById("submit").dataset.warn=1;document.getElementById("submit").textContent=`Отвечено ${ans} из ${n}. Всё равно завершить?`;return}
+document.getElementById("submit").onclick=()=>{if(TDONE)return;const n=TESTS[TV].length;const ans=Object.keys(TA).length;if(ans<n&&!document.getElementById("submit").dataset.warn){document.getElementById("submit").dataset.warn=1;document.getElementById("submit").textContent=`Отвечено ${ans} из ${n}. Всё равно завершить?`;return}
   delete document.getElementById("submit").dataset.warn;document.getElementById("submit").textContent="Завершить тест";
   TDONE=true;renderTest();const k=TESTS[TV].filter((q,i)=>TA[i]===q[2]).length;const g=k>=9?5:k>=7?4:k>=6?3:2;const col={5:"#1E8A4C",4:"#2457C5",3:"#B7791F",2:"#C8372B"}[g];
-  const r=document.getElementById("result");r.hidden=false;r.innerHTML=`<div class="score"><div class="grade" style="background:${col}">${g}</div><div><h3>Вариант ${TV+1}: ${k} из ${n} верно</h3><p class="small">${g===5?"Отлично! Тема освоена.":g===4?"Хорошо. Посмотрите разбор ошибок выше.":g===3?"Удовлетворительно. Повторите понятия и решите задачи вкладки 2.":"Нужно повторить тему: вернитесь к эксперименту и подсказкам «?»."}</p><p class="small">Шкала: 9–10 — «5», 7–8 — «4», 6 — «3», меньше 6 — «2».</p></div></div>`;r.scrollIntoView({behavior:"smooth",block:"center"})};
+  const r=document.getElementById("result");r.hidden=false;r.innerHTML=`<div class="score"><div class="grade" style="background:${col}">${g}</div><div><h3>Вариант ${TV+1}: ${k} из ${n} верно</h3><p class="small">${g===5?"Отлично! Тема освоена.":g===4?"Хорошо. Посмотрите разбор ошибок выше.":g===3?"Удовлетворительно. Повторите понятия и решите задачи вкладки 2.":"Нужно повторить тему: вернитесь к эксперименту и подсказкам «?»."}</p><p class="small">Шкала: 9–10 — «5», 7–8 — «4», 6 — «3», меньше 6 — «2».</p></div></div>`;if(journalEnabled){
+    journal.elements.variant.value=String(TV+1);
+    journal.elements.choices.value=JSON.stringify(Array.from({length:n},(_,i)=>TA[i]??null));
+    journal.elements.attempt.value=crypto.randomUUID();
+    document.getElementById("journal-status").textContent="";
+    journal.hidden=false;
+  }
+  r.scrollIntoView({behavior:"smooth",block:"center"})};
 document.getElementById("retry").onclick=()=>{TA={};TDONE=false;document.getElementById("result").hidden=true;renderTest();window.scrollTo({top:0})};
 
 new ResizeObserver(()=>quick()).observe(document.getElementById("stage"));

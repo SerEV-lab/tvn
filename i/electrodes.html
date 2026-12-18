@@ -186,22 +186,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
 <section id="t3" hidden style="display:flex;flex-direction:column;gap:16px">
   <div class="card"><h2>Тест</h2><p class="small">10 вопросов, один правильный ответ в каждом. Оценка: 9–10 верных — «5», 7–8 — «4», 6 — «3», меньше 6 — «2».</p><div class="row"><span class="lbl" style="margin:0">Вариант:</span><div class="seg" id="vars"></div></div></div>
-  <div class="test" id="test"></div>
-  <div class="row"><button class="btn" id="submit">Завершить тест</button><button class="btn ghost" id="retry">Начать заново</button></div>
-  <div class="card" id="result" hidden></div>
-  <form class="card" id="journal" method="post" target="_blank" rel="noopener" hidden>
-    <h3>Отправить результат преподавателю</h3>
-    <p class="small">Укажите ФИО и группу. Для зачёта темы нужно не менее 7 верных ответов из 10. Подтверждение записи откроется в новой вкладке.</p>
+  <form class="card" id="journal" action="https://script.google.com/macros/s/AKfycbw6zxcnulw0Fi08sfbUcbffLssGg_xZEeQq44_CUj3kUIAGej4_8lUw06Rhd9_OAv0/exec" method="post" target="_blank" rel="noopener">
+    <h3>Данные для журнала</h3>
+    <p class="small">Введите свои данные. После завершения теста нажмите «Отправить результат». Для отправки нужен вход в аккаунт Google.</p>
     <div class="journal-fields">
-      <label>ФИО <input name="student" autocomplete="name" required minlength="2" maxlength="80"></label>
-      <label>Группа <input name="group" autocomplete="off" required maxlength="30"></label>
+      <label>ФИО <input name="student" autocomplete="name" required minlength="2" maxlength="80" placeholder="Фамилия Имя Отчество"></label>
+      <label>Группа <input name="group" autocomplete="off" required maxlength="30" placeholder="Например, ЭЭ-31"></label>
     </div>
     <input type="hidden" name="variant">
     <input type="hidden" name="choices">
     <input type="hidden" name="attempt">
-    <button type="submit" class="btn">Отправить результат</button>
-    <p id="journal-status" class="small" role="status"></p>
   </form>
+  <div class="test" id="test"></div>
+  <div class="row"><button class="btn" id="submit">Завершить тест</button><button class="btn ghost" id="retry">Начать заново</button></div>
+  <div class="card" id="result" hidden></div>
+  <div class="card" id="journal-send" hidden>
+    <h3>Отправить результат преподавателю</h3>
+    <p class="small">Для зачёта нужно не менее 7 верных ответов из 10. Подтверждение записи откроется в новой вкладке.</p>
+    <div><button type="submit" class="btn" form="journal" id="journal-submit" disabled>Отправить результат</button></div>
+    <p id="journal-status" class="small" role="status"></p>
+  </div>
 </section>
 
 <p class="small">Расчёт поля: плоскости, кабель, провод над землёй и острие (гиперболоид) — точные аналитические решения; шары — метод зеркальных изображений. Приближённые формулы — Важов, Лавринович «Техника высоких напряжений» (ТПУ, 2014), практикумы кафедры ТЭВН ТПУ; острие — формула Коэльо–Дебо.</p>
@@ -655,20 +659,23 @@ function renderTasks(){document.getElementById("tasks").innerHTML=TASKS.map((t,i
 
 let TV=0,TA={},TDONE=false;
 function perm(n,seed){const a=[...Array(n).keys()];let s=seed*9301+49297;for(let i=n-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-// Пилот доступен по ссылке преподавателя после подключения приёмника.
-const journalEndpoint = "https://script.google.com/macros/s/AKfycbw6zxcnulw0Fi08sfbUcbffLssGg_xZEeQq44_CUj3kUIAGej4_8lUw06Rhd9_OAv0/exec";
 const journal = document.getElementById("journal");
-const journalEnabled = journalEndpoint !== "" && new URLSearchParams(location.search).get("pilot") === "1";
-if(journalEnabled)journal.action=journalEndpoint;
+const journalSend = document.getElementById("journal-send");
+const journalSubmit = document.getElementById("journal-submit");
+const journalStatus = document.getElementById("journal-status");
 journal.addEventListener("submit",event=>{
-  if(!journalEnabled || !TDONE || !journal.elements.attempt.value){
+  if(!TDONE || !journal.elements.attempt.value){
     event.preventDefault();
     return;
   }
-  document.getElementById("journal-status").textContent="Проверьте подтверждение записи в открывшейся вкладке.";
+  journalStatus.textContent="Проверьте подтверждение записи в новой вкладке. Если Google попросит войти, вернитесь после входа и повторите отправку.";
 });
 function renderTest(){
-  if(!TDONE)journal.hidden=true;
+  if(!TDONE){
+    journal.elements.attempt.value="";
+    journalSend.hidden=true;
+    journalSubmit.disabled=true;
+  }
   document.getElementById("vars").innerHTML=TESTS.map((_,i)=>`<button data-v="${i}" class="${i===TV?"on":""}">${i+1}</button>`).join("");
   document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{TV=+b.dataset.v;TA={};TDONE=false;document.getElementById("result").hidden=true;renderTest()});
   document.getElementById("test").innerHTML=TESTS[TV].map((q,i)=>{const p=perm(4,TV*31+i*7+5);return `<div class="qq"><div class="qt">${i+1}. ${q[0]}</div><div class="opts">${p.map(o=>{let c="";if(TDONE){if(o===q[2])c="right";else if(TA[i]===o)c="wrong"}return `<label class="${c}"><input type="radio" name="q${i}" value="${o}" ${TA[i]===o?"checked":""} ${TDONE?"disabled":""}><span>${q[1][o]}</span></label>`}).join("")}</div>${TDONE?`<div class="expl">${TA[i]===q[2]?"Верно. ":"Правильно: "+q[1][q[2]]+". "}${q[3]}</div>`:""}</div>`}).join("");
@@ -676,13 +683,13 @@ function renderTest(){
 document.getElementById("submit").onclick=()=>{if(TDONE)return;const n=TESTS[TV].length;const ans=Object.keys(TA).length;if(ans<n&&!document.getElementById("submit").dataset.warn){document.getElementById("submit").dataset.warn=1;document.getElementById("submit").textContent=`Отвечено ${ans} из ${n}. Всё равно завершить?`;return}
   delete document.getElementById("submit").dataset.warn;document.getElementById("submit").textContent="Завершить тест";
   TDONE=true;renderTest();const k=TESTS[TV].filter((q,i)=>TA[i]===q[2]).length;const g=k>=9?5:k>=7?4:k>=6?3:2;const col={5:"#1E8A4C",4:"#2457C5",3:"#B7791F",2:"#C8372B"}[g];
-  const r=document.getElementById("result");r.hidden=false;r.innerHTML=`<div class="score"><div class="grade" style="background:${col}">${g}</div><div><h3>Вариант ${TV+1}: ${k} из ${n} верно</h3><p class="small">${g===5?"Отлично! Тема освоена.":g===4?"Хорошо. Посмотрите разбор ошибок выше.":g===3?"Удовлетворительно. Повторите понятия и решите задачи вкладки 2.":"Нужно повторить тему: вернитесь к эксперименту и подсказкам «?»."}</p><p class="small">Шкала: 9–10 — «5», 7–8 — «4», 6 — «3», меньше 6 — «2».</p></div></div>`;if(journalEnabled){
-    journal.elements.variant.value=String(TV+1);
-    journal.elements.choices.value=JSON.stringify(Array.from({length:n},(_,i)=>TA[i]??null));
-    journal.elements.attempt.value=crypto.randomUUID();
-    document.getElementById("journal-status").textContent="";
-    journal.hidden=false;
-  }
+  const r=document.getElementById("result");r.hidden=false;r.innerHTML=`<div class="score"><div class="grade" style="background:${col}">${g}</div><div><h3>Вариант ${TV+1}: ${k} из ${n} верно</h3><p class="small">${g===5?"Отлично! Тема освоена.":g===4?"Хорошо. Посмотрите разбор ошибок выше.":g===3?"Удовлетворительно. Повторите понятия и решите задачи вкладки 2.":"Нужно повторить тему: вернитесь к эксперименту и подсказкам «?»."}</p><p class="small">Шкала: 9–10 — «5», 7–8 — «4», 6 — «3», меньше 6 — «2».</p></div></div>`;
+  journal.elements.variant.value=String(TV+1);
+  journal.elements.choices.value=JSON.stringify(Array.from({length:n},(_,i)=>TA[i]??null));
+  journal.elements.attempt.value=crypto.randomUUID();
+  journalStatus.textContent="";
+  journalSend.hidden=false;
+  journalSubmit.disabled=false;
   r.scrollIntoView({behavior:"smooth",block:"center"})};
 document.getElementById("retry").onclick=()=>{TA={};TDONE=false;document.getElementById("result").hidden=true;renderTest();window.scrollTo({top:0})};
 
